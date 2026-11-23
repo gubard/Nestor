@@ -12,12 +12,12 @@ namespace Nestor.Db.Services;
 public interface IDatabase<out TDb>
 {
     ConfiguredValueTaskAwaitable ExecuteAsync(
-        Func<TDb, ConfiguredValueTaskAwaitable> action,
+        Func<TDb, ConfiguredValueTaskAwaitable> func,
         CancellationToken ct
     );
 
     ConfiguredValueTaskAwaitable<T> ExecuteAsync<T>(
-        Func<TDb, ConfiguredValueTaskAwaitable<T>> action,
+        Func<TDb, ConfiguredValueTaskAwaitable<T>> func,
         CancellationToken ct
     );
 }
@@ -33,19 +33,19 @@ public sealed class AdoDatabase : IAdoDatabase
     }
 
     public ConfiguredValueTaskAwaitable ExecuteAsync(
-        Func<DbCommand, ConfiguredValueTaskAwaitable> action,
+        Func<DbCommand, ConfiguredValueTaskAwaitable> func,
         CancellationToken ct
     )
     {
-        return ExecuteCore(action, ct).ConfigureAwait(false);
+        return ExecuteCore(func, ct).ConfigureAwait(false);
     }
 
     public ConfiguredValueTaskAwaitable<T> ExecuteAsync<T>(
-        Func<DbCommand, ConfiguredValueTaskAwaitable<T>> action,
+        Func<DbCommand, ConfiguredValueTaskAwaitable<T>> func,
         CancellationToken ct
     )
     {
-        return ExecuteCore(action, ct).ConfigureAwait(false);
+        return ExecuteCore(func, ct).ConfigureAwait(false);
     }
 
     private static ConcurrentDictionary<string, SemaphoreSlim> _dbLocks = [];

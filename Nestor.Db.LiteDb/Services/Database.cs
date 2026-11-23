@@ -14,19 +14,19 @@ public sealed class Database : IUltraLiteDatabase
     }
 
     public ConfiguredValueTaskAwaitable ExecuteAsync(
-        Func<UltraLiteDatabase, ConfiguredValueTaskAwaitable> action,
+        Func<UltraLiteDatabase, ConfiguredValueTaskAwaitable> func,
         CancellationToken ct
     )
     {
-        return ExecuteCore(action, ct).ConfigureAwait(false);
+        return ExecuteCore(func, ct).ConfigureAwait(false);
     }
 
     public ConfiguredValueTaskAwaitable<T> ExecuteAsync<T>(
-        Func<UltraLiteDatabase, ConfiguredValueTaskAwaitable<T>> action,
+        Func<UltraLiteDatabase, ConfiguredValueTaskAwaitable<T>> func,
         CancellationToken ct
     )
     {
-        return ExecuteCore(action, ct).ConfigureAwait(false);
+        return ExecuteCore(func, ct).ConfigureAwait(false);
     }
 
     private readonly UltraLiteDatabase _database;
