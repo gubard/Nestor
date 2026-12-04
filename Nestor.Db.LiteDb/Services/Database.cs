@@ -41,7 +41,7 @@ public sealed class Database : IUltraLiteDatabase
 
         try
         {
-            action(_database);
+            await action(_database);
         }
         finally
         {

@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using Gaia.Helpers;
-using Gaia.Services;
+using Gaia.Models;
 using Nestor.Db.LiteDb.Helpers;
 using Nestor.Db.Models;
 using Nestor.Db.Services;
@@ -10,16 +10,16 @@ namespace Nestor.Db.LiteDb.Services;
 
 public abstract class LiteDbService<TGetRequest, TPostRequest, TGetResponse, TPostResponse>
     : IDbService<TGetRequest, TPostRequest, TGetResponse, TPostResponse>
-    where TGetResponse : IValidationErrors, new()
-    where TPostResponse : IValidationErrors, IPostResponse, new()
+    where TGetResponse : notnull, new()
+    where TPostResponse : IPostResponse, new()
     where TPostRequest : IPostRequest
 {
-    public abstract ConfiguredValueTaskAwaitable<TGetResponse> GetAsync(
+    public abstract ConfiguredValueTaskAwaitable<Result<TGetResponse>> GetAsync(
         TGetRequest request,
         CancellationToken ct
     );
 
-    public ConfiguredValueTaskAwaitable<TPostResponse> PostAsync(
+    public ConfiguredValueTaskAwaitable<Result<TPostResponse>> PostAsync(
         Guid idempotentId,
         TPostRequest request,
         CancellationToken ct
@@ -87,7 +87,7 @@ public abstract class LiteDbService<TGetRequest, TPostRequest, TGetResponse, TPo
         );
     }
 
-    private async ValueTask<TPostResponse> PostCore(
+    private async ValueTask<Result<TPostResponse>> PostCore(
         Guid idempotentId,
         TPostRequest request,
         CancellationToken ct

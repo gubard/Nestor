@@ -77,12 +77,12 @@ public static class EventEntityExtension
             return entity.EntityCharValue.ToBsonValue();
         }
 
-        if (entity.EntityByteArrayValue is null)
+        if (entity.EntityByteArrayValue is not null)
         {
             return entity.EntityByteArrayValue;
         }
 
-        if (entity.EntityStringValue is null)
+        if (entity.EntityStringValue is not null)
         {
             return entity.EntityStringValue;
         }
