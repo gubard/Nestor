@@ -5,7 +5,7 @@ namespace Nestor.Db.Sqlite.Services;
 
 public sealed class SqliteFileAdoDatabaseFactory : IFileAdoDatabaseFactory
 {
-    public SqliteFileAdoDatabaseFactory(ILogger logger)
+    public SqliteFileAdoDatabaseFactory(ILoggerFactory logger)
     {
         _logger = logger;
     }
@@ -15,5 +15,5 @@ public sealed class SqliteFileAdoDatabaseFactory : IFileAdoDatabaseFactory
         return new AdoDatabase(new FileSqliteDbConnectionFactory(input), _logger);
     }
 
-    private readonly ILogger _logger;
+    private readonly ILoggerFactory _logger;
 }

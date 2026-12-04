@@ -26,10 +26,10 @@ public interface IAdoDatabase : IDatabase<DbCommand>;
 
 public sealed class AdoDatabase : IAdoDatabase
 {
-    public AdoDatabase(IDbConnectionFactory factory, ILogger logger)
+    public AdoDatabase(IDbConnectionFactory factory, ILoggerFactory logger)
     {
         _factory = factory;
-        _logger = logger;
+        _logger = logger.CreateLogger<AdoDatabase>();
     }
 
     public ConfiguredValueTaskAwaitable ExecuteAsync(
