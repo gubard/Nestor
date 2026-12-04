@@ -47,6 +47,8 @@ public sealed class CSharpStringBuilder
             return string.Empty;
         }
 
-        return new(' ', _indentSize * _currentindent);
+        var count = _indentSize * _currentindent;
+
+        return new(' ', count < 0 ? 0 : count);
     }
 }

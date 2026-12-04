@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -55,6 +56,33 @@ public static class DbCommandExtension
     )
     {
         return command.GetGuidCore(query, ct).ConfigureAwait(false);
+    }
+
+    public static ConfiguredValueTaskAwaitable<int[]> ExecuteNonQueryAsync(
+        this DbCommand command,
+        SqlQuery[] query,
+        CancellationToken ct
+    )
+    {
+        return command.ExecuteNonQueryCore(query, ct).ConfigureAwait(false);
+    }
+
+    private static async ValueTask<int[]> ExecuteNonQueryCore(
+        this DbCommand command,
+        SqlQuery[] queries,
+        CancellationToken ct
+    )
+    {
+        var results = new int[queries.Length];
+
+        foreach (var (index, query) in queries.Index())
+        {
+            command.SetSqlQuery(query);
+
+            results[index] = await command.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        }
+
+        return results;
     }
 
     public static ConfiguredValueTaskAwaitable<int> ExecuteNonQueryAsync(
