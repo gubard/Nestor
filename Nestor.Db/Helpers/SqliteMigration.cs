@@ -15,11 +15,11 @@ public static class SqliteMigration
             {
                 "0000_00_00_00_01",
                 @"
+DROP TABLE IF EXISTS Migrations;
 CREATE TABLE IF NOT EXISTS Migrations (
     Id TEXT PRIMARY KEY NOT NULL,
     Sql TEXT NOT NULL
-);
-"
+);"
             },
             {
                 "0000_00_00_00_02",
