@@ -63,9 +63,9 @@ public sealed class Migrator : IMigrator
             await database.ExecuteAsync(
                 async command =>
                 {
-                    foreach (
-                        var migration in _migrations.OrderBy(x => x.Key, StringComparer.Ordinal)
-                    )
+                    var migrations = _migrations.OrderBy(x => x.Key, StringComparer.Ordinal);
+
+                    foreach (var migration in migrations)
                     {
                         await command.ExecuteNonQueryAsync(migration.Value, ct);
 
