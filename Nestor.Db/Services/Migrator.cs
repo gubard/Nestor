@@ -1,4 +1,5 @@
-﻿using System.Collections.Frozen;
+﻿using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Data.Common;
 using System.Linq;
@@ -17,7 +18,7 @@ public interface IMigrator
 
 public sealed class Migrator : IMigrator
 {
-    public Migrator(FrozenDictionary<int, SqlQuery> migrations)
+    public Migrator(FrozenDictionary<string, SqlQuery> migrations)
     {
         _migrations = migrations;
     }
@@ -27,9 +28,9 @@ public sealed class Migrator : IMigrator
         return MigrateCore(database, ct).ConfigureAwait(false);
     }
 
-    private static readonly SqlQuery MigrationIdsQuery = "SELECT Id FROM Migrations";
+    private static readonly SqlQuery MigrationIdsQuery = "SELECT Id FROM Migrations;";
 
-    private readonly FrozenDictionary<int, SqlQuery> _migrations;
+    private readonly FrozenDictionary<string, SqlQuery> _migrations;
 
     private async ValueTask MigrateCore(IAdoDatabase database, CancellationToken ct)
     {
@@ -40,7 +41,7 @@ public sealed class Migrator : IMigrator
                 {
                     var ids = await GetUnappliedMigrationsAsync(command, ct).ConfigureAwait(false);
 
-                    foreach (var id in ids)
+                    foreach (var id in ids.OrderBy(x => x, StringComparer.Ordinal))
                     {
                         var sql = _migrations[id];
                         await command.ExecuteNonQueryAsync(sql, ct);
@@ -62,7 +63,9 @@ public sealed class Migrator : IMigrator
             await database.ExecuteAsync(
                 async command =>
                 {
-                    foreach (var migration in _migrations)
+                    foreach (
+                        var migration in _migrations.OrderBy(x => x.Key, StringComparer.Ordinal)
+                    )
                     {
                         await command.ExecuteNonQueryAsync(migration.Value, ct);
 
@@ -80,7 +83,7 @@ public sealed class Migrator : IMigrator
         }
     }
 
-    private async ValueTask<int[]> GetUnappliedMigrationsAsync(
+    private async ValueTask<string[]> GetUnappliedMigrationsAsync(
         DbCommand command,
         CancellationToken ct
     )
@@ -92,17 +95,17 @@ public sealed class Migrator : IMigrator
             return [.. _migrations.Select(x => x.Key).Order()];
         }
 
-        var ids = new List<int>();
+        var ids = new List<string>();
 
         while (await reader.ReadAsync(ct).ConfigureAwait(false))
         {
-            ids.Add(reader.GetFieldValue<int>(0));
+            ids.Add(reader.GetFieldValue<string>(0));
         }
 
         return [.. _migrations.Select(x => x.Key).Except(ids).Order()];
     }
 
-    private int[] GetUnappliedMigrations(DbSession session)
+    private string[] GetUnappliedMigrations(DbSession session)
     {
         using var reader = session.ExecuteReader(MigrationIdsQuery);
 
@@ -111,11 +114,11 @@ public sealed class Migrator : IMigrator
             return [.. _migrations.Select(x => x.Key).Order()];
         }
 
-        var ids = new List<int>();
+        var ids = new List<string>();
 
         while (reader.Read())
         {
-            ids.Add(reader.GetFieldValue<int>(0));
+            ids.Add(reader.GetFieldValue<string>(0));
         }
 
         return [.. _migrations.Select(x => x.Key).Except(ids).Order()];

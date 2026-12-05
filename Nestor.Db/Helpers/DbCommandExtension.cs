@@ -5,6 +5,8 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Gaia.Helpers;
+using Nestor.Db.Exceptions;
 using Nestor.Db.Models;
 
 namespace Nestor.Db.Helpers;
@@ -26,9 +28,16 @@ public static class DbCommandExtension
         CancellationToken ct
     )
     {
-        command.SetSqlQuery(query);
+        try
+        {
+            command.SetSqlQuery(query);
 
-        return await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
+            return await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        }
+        catch (Exception e)
+        {
+            throw new SqlException(command.Connection.ThrowIfNull().ConnectionString, query, e);
+        }
     }
 
     private static async ValueTask<Guid[]> GetGuidCore(
@@ -91,7 +100,14 @@ public static class DbCommandExtension
         CancellationToken ct
     )
     {
-        return command.ExecuteNonQueryCore(query, ct).ConfigureAwait(false);
+        try
+        {
+            return command.ExecuteNonQueryCore(query, ct).ConfigureAwait(false);
+        }
+        catch (Exception e)
+        {
+            throw new SqlException(command.Connection.ThrowIfNull().ConnectionString, query, e);
+        }
     }
 
     private static async ValueTask<int> ExecuteNonQueryCore(
@@ -100,9 +116,16 @@ public static class DbCommandExtension
         CancellationToken ct
     )
     {
-        command.SetSqlQuery(query);
+        try
+        {
+            command.SetSqlQuery(query);
 
-        return await command.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+            return await command.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        }
+        catch (Exception e)
+        {
+            throw new SqlException(command.Connection.ThrowIfNull().ConnectionString, query, e);
+        }
     }
 
     private static void SetSqlQuery(this DbCommand command, SqlQuery query)

@@ -4,6 +4,7 @@ using System.Data.Common;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Gaia.Helpers;
 using Nestor.Db.Exceptions;
 using Nestor.Db.Models;
 
@@ -197,7 +198,7 @@ public readonly struct DbSession : IDisposable, IAsyncDisposable
         {
             await RollbackAsync(ct);
 
-            throw new SqlException(query, e);
+            throw new SqlException(_command.Connection.ThrowIfNull().ConnectionString, query, e);
         }
     }
 

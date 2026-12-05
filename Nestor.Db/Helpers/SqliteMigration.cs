@@ -6,23 +6,23 @@ namespace Nestor.Db.Helpers;
 
 public static class SqliteMigration
 {
-    public static readonly FrozenDictionary<int, SqlQuery> Migrations;
+    public static readonly FrozenDictionary<string, SqlQuery> Migrations;
 
     static SqliteMigration()
     {
-        Migrations = new Dictionary<int, SqlQuery>
+        Migrations = new Dictionary<string, SqlQuery>
         {
             {
-                1,
+                "0000_00_00_00_01",
                 @"
 CREATE TABLE IF NOT EXISTS Migrations (
-    Id INTEGER PRIMARY KEY NOT NULL,
+    Id TEXT PRIMARY KEY NOT NULL,
     Sql TEXT NOT NULL
 );
 "
             },
             {
-                2,
+                "0000_00_00_00_02",
                 @"
 CREATE TABLE IF NOT EXISTS Events (
     Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS Events (
 "
             },
             {
-                3,
+                "0000_00_00_00_03",
                 @"
 CREATE TABLE IF NOT EXISTS Objects (
     Key TEXT PRIMARY KEY NOT NULL,

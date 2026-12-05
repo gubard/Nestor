@@ -2,6 +2,6 @@
 
 public sealed class MigrationEntity
 {
-    public int Id { get; set; }
+    public string Id { get; set; } = string.Empty;
     public string Sql { get; set; } = string.Empty;
 }
