@@ -10,10 +10,8 @@ public sealed class FileSqliteDbConnectionFactory : IDbConnectionFactory
 
     public FileSqliteDbConnectionFactory(FileInfo file)
     {
-        _connectionString = new SqliteConnectionStringBuilder
-        {
-            DataSource = file.FullName,
-        }.ConnectionString;
+        var builder = new SqliteConnectionStringBuilder { DataSource = file.FullName };
+        _connectionString = builder.ConnectionString;
     }
 
     public DbConnection Create()
