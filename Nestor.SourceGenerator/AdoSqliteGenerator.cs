@@ -319,7 +319,7 @@ public sealed class AdoSqliteGenerator : IIncrementalGenerator
         stringBuilder.AppendLine("{");
 
         stringBuilder.AppendLine(
-            $"parameters[i + 1] = new global::{TypeFullNames.QueryParameter}($\"@{{updates[i].PropertyName}}\", updates[i].Value);"
+            $"parameters[i + 1] = new global::{TypeFullNames.QueryParameter}($\"@{{updates[i].PropertyName}}\", updates[i].Value switch {{ null => null, global::{TypeFullNames.DateOnly} x => {WriteProperty(TypeFullNames.DateOnly, "x", valueName: string.Empty)}, global::{TypeFullNames.DateTime} x => {WriteProperty(TypeFullNames.DateTime, "x", valueName: string.Empty)}, global::{TypeFullNames.TimeOnly} x => {WriteProperty(TypeFullNames.TimeOnly, "x", valueName: string.Empty)}, global::{TypeFullNames.TimeSpan} x => {WriteProperty(TypeFullNames.TimeSpan, "x", valueName: string.Empty)}, global::{TypeFullNames.DateTimeOffset} x => {WriteProperty(TypeFullNames.DateTimeOffset, "x", valueName: string.Empty)}, object x => x }});"
         );
 
         stringBuilder.AppendLine("}");
@@ -819,40 +819,46 @@ public sealed class AdoSqliteGenerator : IIncrementalGenerator
         };
     }
 
-    private string WriteProperty(string propertyType, string propertyName, bool isNullable = false)
+    private string WriteProperty(
+        string propertyType,
+        string propertyName,
+        bool isNullable = false,
+        string valueName = "value."
+    )
     {
         var nullableSuffix = isNullable ? "?" : "";
 
         return propertyType switch
         {
-            "bool" => $"value.{propertyName}",
-            "int" => $"value.{propertyName}",
-            "string" => $"value.{propertyName}",
-            "long" => $"value.{propertyName}",
-            "byte" => $"value.{propertyName}",
-            "ushort" => $"value.{propertyName}",
-            "uint" => $"value.{propertyName}",
+            "bool" => $"{valueName}{propertyName}",
+            "int" => $"{valueName}{propertyName}",
+            "string" => $"{valueName}{propertyName}",
+            "long" => $"{valueName}{propertyName}",
+            "byte" => $"{valueName}{propertyName}",
+            "ushort" => $"{valueName}{propertyName}",
+            "uint" => $"{valueName}{propertyName}",
             "ulong" => isNullable
-                ? $"value.{propertyName}.HasValue ? global::{TypeFullNames.BitConverter}.ToInt64(global::{TypeFullNames.BitConverter}.GetBytes(value.{propertyName}.Value)) : null"
-                : $"global::{TypeFullNames.BitConverter}.ToInt64(global::{TypeFullNames.BitConverter}.GetBytes(value.{propertyName}))",
-            "sbyte" => $"value.{propertyName}",
-            "short" => $"value.{propertyName}",
-            "float" => $"value.{propertyName}",
-            "double" => $"value.{propertyName}",
-            "decimal" => $"value.{propertyName}",
-            "char" => $"value.{propertyName}",
-            "byte[]" => $"value.{propertyName}",
-            TypeFullNames.TimeOnly => $"value.{propertyName}{nullableSuffix}.Ticks",
-            TypeFullNames.TimeSpan => $"value.{propertyName}{nullableSuffix}.Ticks",
-            TypeFullNames.DateOnly => $"value.{propertyName}{nullableSuffix}.DayNumber",
-            TypeFullNames.DateTime => $"value.{propertyName}{nullableSuffix}.Ticks",
-            TypeFullNames.DateTimeOffset => $"value.{propertyName}{nullableSuffix}.UtcTicks",
-            TypeFullNames.Guid => $"value.{propertyName}",
+                ? $"{valueName}{propertyName}.HasValue ? global::{TypeFullNames.BitConverter}.ToInt64(global::{TypeFullNames.BitConverter}.GetBytes({valueName}{propertyName}.Value)) : null"
+                : $"global::{TypeFullNames.BitConverter}.ToInt64(global::{TypeFullNames.BitConverter}.GetBytes({valueName}{propertyName}))",
+            "sbyte" => $"{valueName}{propertyName}",
+            "short" => $"{valueName}{propertyName}",
+            "float" => $"{valueName}{propertyName}",
+            "double" => $"{valueName}{propertyName}",
+            "decimal" => $"{valueName}{propertyName}",
+            "char" => $"{valueName}{propertyName}",
+            "byte[]" => $"{valueName}{propertyName}",
+            TypeFullNames.TimeOnly => $"{valueName}{propertyName}{nullableSuffix}.Ticks",
+            TypeFullNames.TimeSpan => $"{valueName}{propertyName}{nullableSuffix}.Ticks",
+            TypeFullNames.DateOnly => $"{valueName}{propertyName}{nullableSuffix}.DayNumber",
+            TypeFullNames.DateTime => $"{valueName}{propertyName}{nullableSuffix}.Ticks",
+            TypeFullNames.DateTimeOffset => $"{valueName}{propertyName}{nullableSuffix}.UtcTicks",
+            TypeFullNames.Guid => $"{valueName}{propertyName}",
             _ => propertyType.EndsWith("?")
                 ? WriteProperty(
                     propertyType.Substring(0, propertyType.Length - 1),
                     propertyName,
-                    true
+                    true,
+                    valueName
                 )
                 : propertyType,
         };
