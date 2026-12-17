@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <WarningsAsErrors>$(WarningsAsErrors);CS8509</WarningsAsErrors>
+    <WarningsAsErrors>$(WarningsAsErrors);CS8509;CS9057</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
