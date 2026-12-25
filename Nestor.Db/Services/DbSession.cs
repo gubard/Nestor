@@ -26,8 +26,9 @@ public readonly struct DbSession : IDisposable, IAsyncDisposable
             _command.CommandText = query.Sql;
             _command.Parameters.Clear();
             _command.Parameters.AddRange(query.CreateParameters(_command));
+            var result = _command.ExecuteReader();
 
-            return _command.ExecuteReader();
+            return result;
         }
         catch
         {

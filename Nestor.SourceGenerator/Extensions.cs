@@ -111,7 +111,12 @@ public static class Extensions
 
     public static string GetTableName(this ISymbol syntax)
     {
-        return $"{syntax.Name.Substring(0, syntax.Name.Length - 6)}s";
+        if (syntax.Name.EndsWith("Entity"))
+        {
+            return $"{syntax.Name.Substring(0, syntax.Name.Length - 6)}s";
+        }
+
+        return $"{syntax.Name}s";
     }
 
     public static string GetFullName<T>(this T syntax)
