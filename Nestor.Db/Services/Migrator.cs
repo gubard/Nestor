@@ -104,23 +104,4 @@ public sealed class Migrator : IMigrator
 
         return [.. _migrations.Select(x => x.Key).Except(ids).Order()];
     }
-
-    private string[] GetUnappliedMigrations(DbSession session)
-    {
-        using var reader = session.ExecuteReader(MigrationIdsQuery);
-
-        if (!reader.HasRows)
-        {
-            return [.. _migrations.Select(x => x.Key).Order()];
-        }
-
-        var ids = new List<string>();
-
-        while (reader.Read())
-        {
-            ids.Add(reader.GetFieldValue<string>(0));
-        }
-
-        return [.. _migrations.Select(x => x.Key).Except(ids).Order()];
-    }
 }

@@ -205,7 +205,7 @@ public static class Extensions
             "decimal" => nameof(Decimal),
             "char" => nameof(Char),
             "string" => nameof(String),
-            { } s => symbol.Name,
+            { } => symbol.Name,
         };
     }
 }
